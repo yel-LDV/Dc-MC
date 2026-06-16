@@ -1,0 +1,30 @@
+# Rust
+bot/target/
+bot/Cargo.lock
+
+# Java build outputs
+plugin/**/build/
+plugin/**/*.class
+plugin/**/tmp/
+plugin/**/.gradle/
+
+# Gradle
+plugin/gradle/
+plugin/gradlew.bat
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Data (runtime generated)
+bot/data/
+!bot/data/.gitkeep

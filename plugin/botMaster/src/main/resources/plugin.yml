@@ -1,0 +1,22 @@
+name: botMaster
+version: 1.0.0
+main: com.botmaster.BotMasterPlugin
+api-version: 1.13
+depend: [ProtocolLib]
+softdepend: []
+commands:
+  botmaster:
+    description: Main botMaster command
+    usage: /<command> <subcommand>
+    aliases: [bm, bot]
+  proximidad:
+    description: Toggle proximity voice settings
+    usage: /<command> <on|off|range <blocks>>
+    aliases: [proximity, vc]
+permissions:
+  botmaster.admin:
+    description: Admin commands
+    default: op
+  botmaster.link:
+    description: Link account
+    default: true

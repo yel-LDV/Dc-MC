@@ -1,0 +1,39 @@
+name: Build Bot (Rust)
+
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  build-linux:
+    name: Build botMaster Bot - ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          target: ${{ matrix.target }}
+      - name: Install cross-compilation dependencies (aarch64)
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: Build release
+        run: |
+          cd bot
+          if [ "${{ matrix.target }}" = "aarch64-unknown-linux-gnu" ]; then
+            export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+          fi
+          cargo build --release --target ${{ matrix.target }}
+      - name: Package binary
+        run: |
+          cd bot
+          mkdir -p artifacts
+          cp target/${{ matrix.target }}/release/botmaster artifacts/
+          cp -r i18n artifacts/
+          cp -r data artifacts/ 2>/dev/null || true
+          cd artifacts
+          tar czf ../botMaster-${{ matrix.target }}.tar.gz *
+      - uses: actions/upload-artifact@v4
+        with:
+          name: botMaster-${{ matrix.target }}
+          path: bot/botMaster-${{ matrix.target }}.tar.gz

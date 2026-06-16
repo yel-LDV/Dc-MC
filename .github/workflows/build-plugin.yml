@@ -1,0 +1,32 @@
+name: Build Plugin (Java)
+
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  build:
+    name: Build botMaster Plugin - JDK ${{ matrix.java }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: [8, 11, 17, 21]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: ${{ matrix.java }}
+          distribution: temurin
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build with Gradle
+        run: ./gradlew :botMaster:shadowJar -p plugin
+      - name: Rename artifact
+        run: |
+          cp plugin/botMaster/build/libs/botMaster-*-all.jar plugin/botMaster/build/libs/botMaster-plugin-jdk${{ matrix.java }}.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: botMaster-plugin-jdk${{ matrix.java }}
+          path: plugin/botMaster/build/libs/botMaster-plugin-jdk${{ matrix.java }}.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: botMaster-api
+          path: plugin/botMaster-api/build/libs/botMaster-api-*.jar
